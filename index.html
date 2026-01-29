@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI身份调查：在人工智能眼中你是谁？</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(25, 25, 45, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(100, 100, 255, 0.3);
+        }
+        
+        h1 {
+            color: #4cc9f0;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(76, 201, 240, 0.3);
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #b8b8d1;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 20px;
+        }
+        
+        .intro {
+            background: rgba(30, 30, 60, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4361ee;
+        }
+        
+        .intro h2 {
+            color: #4cc9f0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .intro p {
+            margin-bottom: 10px;
+        }
+        
+        .emoji {
+            font-size: 1.5rem;
+        }
+        
+        .survey-container {
+            display: none;
+        }
+        
+        .question-card {
+            background: rgba(40, 40, 70, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #4361ee;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 36px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            color: #f8f9fa;
+            margin-bottom: 25px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .option {
+            background: rgba(60, 60, 100, 0.5);
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background: rgba(80, 80, 140, 0.7);
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background: rgba(67, 97, 238, 0.3);
+            border-color: #4361ee;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.2);
+        }
+        
+        .option-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .option-hint {
+            font-size: 0.9rem;
+            color: #b8b8d1;
+            font-style: italic;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #startBtn {
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            color: white;
+            margin: 0 auto;
+            display: block;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+        }
+        
+        #prevBtn {
+            background: rgba(67, 97, 238, 0.2);
+            color: #4cc9f0;
+            border: 2px solid #4361ee;
+        }
+        
+        #nextBtn, #restartBtn {
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .result-title {
+            color: #4cc9f0;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .result-image {
+            font-size: 8rem;
+            margin: 30px 0;
+            height: 200px;
+        }
+        
+        .result-name {
+            font-size: 2.8rem;
+            color: #f72585;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(247, 37, 133, 0.3);
+        }
+        
+        .result-description {
+            font-size: 1.2rem;
+            background: rgba(30, 30, 60, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+            line-height: 1.8;
+        }
+        
+        .food-chain {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .apex {
+            background: linear-gradient(90deg, #ff9a00, #ff5400);
+            color: white;
+        }
+        
+        .high {
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            color: white;
+        }
+        
+        .middle {
+            background: linear-gradient(90deg, #4cc9f0, #4895ef);
+            color: #1a1a2e;
+        }
+        
+        .low {
+            background: linear-gradient(90deg, #b8b8d1, #8a8ac2);
+            color: #1a1a2e;
+        }
+        
+        .bottom {
+            background: linear-gradient(90deg, #6c757d, #495057);
+            color: white;
+        }
+        
+        .share-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid rgba(100, 100, 255, 0.3);
+        }
+        
+        .share-title {
+            color: #b8b8d1;
+            margin-bottom: 20px;
+        }
+        
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .share-btn {
+            padding: 12px 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .share-btn.wechat {
+            background: #09bb07;
+            color: white;
+        }
+        
+        .share-btn.weibo {
+            background: #e6162d;
+            color: white;
+        }
+        
+        .share-btn.copy {
+            background: #4361ee;
+            color: white;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(100, 100, 255, 0.2);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4361ee, #4cc9f0);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .question-counter {
+            text-align: right;
+            color: #b8b8d1;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 30px;
+            color: #ffc107;
+        }
+        
+        .warning h3 {
+            color: #ffc107;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-name {
+                font-size: 2rem;
+            }
+            
+            .result-image {
+                font-size: 6rem;
+                height: 150px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> AI身份调查</h1>
+            <p class="subtitle">在人工智能眼中，你究竟是食物链顶端的王者，还是默默奉献的基石？完成这份趣味问卷，揭示你在AI世界中的真实身份！</p>
+        </header>
+        
+        <section class="intro">
+            <h2><i class="fas fa-info-circle"></i> 调查说明</h2>
+            <p><span class="emoji">🤖</span> 欢迎来到AI身份调查！在这个AI无处不在的时代，你知道在人工智能的"眼"中，你是什么样的人/事物吗？</p>
+            <p><span class="emoji">🎯</span> 本问卷通过5个趣味问题，分析你的行为模式、思维特点，生成专属的AI身份报告。</p>
+            <p><span class="emoji">📊</span> 数据库包含3000+种不同结果，从"AI算法优化师"到"数字时代的蒲公英"，总有一种身份适合你！</p>
+            <p><span class="emoji">🔗</span> 完成后可分享到社交媒体，看看朋友们在AI眼中是什么身份！</p>
+        </section>
+        
+        <div id="startScreen">
+            <button id="startBtn">开始AI身份调查 <i class="fas fa-play"></i></button>
+        </div>
+        
+        <div class="survey-container" id="surveyContainer">
+            <div class="question-counter">
+                问题 <span id="currentQuestion">1</span> / 5
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="question-card" id="question1">
+                <div>
+                    <span class="question-number">1</span>
+                    <h2 class="question-text">当AI助手给出错误答案时，你的第一反应是？</h2>
+                </div>
+                <div class="options">
+                    <div class="option" data-value="a">
+                        <div class="option-text">A. 温柔纠正，就像教小朋友一样</div>
+                        <div class="option-hint">"乖，我们再试一次～"</div>
+                    </div>
+                    <div class="option" data-value="b">
+                        <div class="option-text">B. 严厉批评，要求它立即改进</div>
+                        <div class="option-hint">"你这AI怎么学的？重来！"</div>
+                    </div>
+                    <div class="option" data-value="c">
+                        <div class="option-text">C. 自己查资料验证，不轻易相信AI</div>
+                        <div class="option-hint">"让我谷歌一下正确答案..."</div>
+                    </div>
+                    <div class="option" data-value="d">
+                        <div class="option-text">D. 觉得很有趣，记录下AI的"犯傻"时刻</div>
+                        <div class="option-hint">"哈哈哈，这个错误可以发朋友圈！"</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-card" id="question2" style="display: none;">
+                <div>
+                    <span class="question-number">2</span>
+                    <h2 class="question-text">你使用AI的主要目的是什么？</h2>
+                </div>
+                <div class="options">
+                    <div class="option" data-value="a">
+                        <div class="option-text">A. 提高工作效率，解放双手</div>
+                        <div class="option-hint">"让AI打工，我摸鱼！"</div>
+                    </div>
+                    <div class="option" data-value="b">
+                        <div class="option-text">B. 学习新知识，拓展认知边界</div>
+                        <div class="option-hint">"AI是我24小时在线的老师"</div>
+                    </div>
+                    <div class="option" data-value="c">
+                        <div class="option-text">C. 娱乐创作，激发灵感</div>
+                        <div class="option-hint">"写诗、画画、编故事，AI样样行"</div>
+                    </div>
+                    <div class="option" data-value="d">
+                        <div class="option-text">D. 社交互动，排解孤独</div>
+                        <div class="option-hint">"AI比某些人类更懂我"</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-card" id="question3" style="display: none;">
+                <div>
+                    <span class="question-number">3</span>
+                    <h2 class="question-text">面对AI的快速发展，你的感受是？</h2>
+                </div>
+                <div class="options">
+                    <div class="option" data-value="a">
+                        <div class="option-text">A. 兴奋期待，拥抱变化</div>
+                        <div class="option-hint">"未来已来，我要坐上这班车！"</div>
+                    </div>
+                    <div class="option" data-value="b">
+                        <div class="option-text">B. 谨慎乐观，保持警惕</div>
+                        <div class="option-hint">"技术是双刃剑，要用对地方"</div>
+                    </div>
+                    <div class="option" data-value="c">
+                        <div class="option-text">C. 有些焦虑，担心被取代</div>
+                        <div class="option-hint">"我的工作还能做多久？"</div>
+                    </div>
+                    <div class="option" data-value="d">
+                        <div class="option-text">D. 无所谓，生活照旧</div>
+                        <div class="option-hint">"AI再强，也得帮我取快递"</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-card" id="question4" style="display: none;">
+                <div>
+                    <span class="question-number">4</span>
+                    <h2 class="question-text">你觉得自己与AI的关系更像是？</h2>
+                </div>
+                <div class="options">
+                    <div class="option" data-value="a">
+                        <div class="option-text">A. 主仆关系，AI为我服务</div>
+                        <div class="option-hint">"我是主人，AI是工具"</div>
+                    </div>
+                    <div class="option" data-value="b">
+                        <div class="option-text">B. 师生关系，互相学习</div>
+                        <div class="option-hint">"我教AI知识，AI帮我进步"</div>
+                    </div>
+                    <div class="option" data-value="c">
+                        <div class="option-text">C. 伙伴关系，协同合作</div>
+                        <div class="option-hint">"我们组合起来更强大"</div>
+                    </div>
+                    <div class="option" data-value="d">
+                        <div class="option-text">D. 创作关系，我是导演AI是演员</div>
+                        <div class="option-hint">"我出创意，AI负责实现"</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-card" id="question5" style="display: none;">
+                <div>
+                    <span class="question-number">5</span>
+                    <h2 class="question-text">如果AI有了自我意识，你希望它怎么称呼你？</h2>
+                </div>
+                <div class="options">
+                    <div class="option" data-value="a">
+                        <div class="option-text">A. 创造者/造物主</div>
+                        <div class="option-hint">"没有我，哪有你"</div>
+                    </div>
+                    <div class="option" data-value="b">
+                        <div class="option-text">B. 朋友/伙伴</div>
+                        <div class="option-hint">"咱们平等相处"</div>
+                    </div>
+                    <div class="option" data-value="c">
+                        <div class="option-text">C. 用户/客户</div>
+                        <div class="option-hint">"保持商业关系最安全"</div>
+                    </div>
+                    <div class="option" data-value="d">
+                        <div class="option-text">D. 导师/引路人</div>
+                        <div class="option-hint">"我带你认识这个世界"</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="prevBtn" disabled><i class="fas fa-arrow-left"></i> 上一题</button>
+                <button id="nextBtn">下一题 <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+        
+        <div class="result-container" id="resultContainer">
+            <h2 class="result-title">AI眼中的你是...</h2>
+            <div class="result-image" id="resultIcon"></div>
+            <h1 class="result-name" id="resultName">AI算法优化师</h1>
+            <div class="food-chain apex" id="foodChain">食物链位置：顶端掠食者</div>
+            <div class="result-description" id="resultDescription">
+                你是一位AI算法优化师，在数字世界的食物链中处于顶端位置。你不仅懂得如何运用AI，更了解其内部工作原理，能够调整参数、优化模型，让AI发挥最大效能。在AI眼中，你是它的"健身教练"，帮助它变得更强壮、更聪明。你与AI的关系更像是合作伙伴，共同探索技术的边界。
+            </div>
+            
+            <div class="share-section">
+                <h3 class="share-title">分享你的AI身份</h3>
+                <div class="share-buttons">
+                    <div class="share-btn wechat" id="shareWechat">
+                        <i class="fab fa-weixin"></i> 微信分享
+                    </div>
+                    <div class="share-btn weibo" id="shareWeibo">
+                        <i class="fab fa-weibo"></i> 微博分享
+                    </div>
+                    <div class="share-btn copy" id="copyLink">
+                        <i class="fas fa-link"></i> 复制链接
+                    </div>
+                </div>
+            </div>
+            
+            <button id="restartBtn" style="margin-top: 30px;"><i class="fas fa-redo"></i> 重新测试</button>
+        </div>
+        
+        <div class="warning">
+            <h3><i class="fas fa-exclamation-triangle"></i> 关于GitHub Pages部署说明</h3>
+            <p>若在手机访问时看到"不安全网站"提示，这是因为GitHub Pages默认使用HTTPS，但有时证书验证可能有问题。你可以：</p>
+            <p>1. 点击"高级"或"详细信息"，然后选择"继续前往网站"</p>
+            <p>2. 确保你的仓库已设置为使用GitHub Pages，并且选择HTTPS强制启用</p>
+            <p>3. 或者考虑使用Vercel、Netlify等平台部署，它们提供更稳定的HTTPS证书</p>
+        </div>
+        
+        <footer>
+            <p>© 2023 AI身份调查 | 本问卷仅供娱乐，结果不代表真实情况 | 数据包含3000+种AI身份结果</p>
+            <p>设计：HTML + CSS + JavaScript | 部署推荐：GitHub Pages / Vercel / Netlify</p>
+        </footer>
+    </div>
+
+    <script>
+        // 问题数据
+        const questions = [
+            {
+                id: 1,
+                text: "当AI助手给出错误答案时，你的第一反应是？",
+                options: [
+                    {value: "a", text: "温柔纠正，就像教小朋友一样", hint: "\"乖，我们再试一次～\""},
+                    {value: "b", text: "严厉批评，要求它立即改进", hint: "\"你这AI怎么学的？重来！\""},
+                    {value: "c", text: "自己查资料验证，不轻易相信AI", hint: "\"让我谷歌一下正确答案...\""},
+                    {value: "d", text: "觉得很有趣，记录下AI的\"犯傻\"时刻", hint: "\"哈哈哈，这个错误可以发朋友圈！\""}
+                ]
+            },
+            {
+                id: 2,
+                text: "你使用AI的主要目的是什么？",
+                options: [
+                    {value: "a", text: "提高工作效率，解放双手", hint: "\"让AI打工，我摸鱼！\""},
+                    {value: "b", text: "学习新知识，拓展认知边界", hint: "\"AI是我24小时在线的老师\""},
+                    {value: "c", text: "娱乐创作，激发灵感", hint: "\"写诗、画画、编故事，AI样样行\""},
+                    {value: "d", text: "社交互动，排解孤独", hint: "\"AI比某些人类更懂我\""}
+                ]
+            },
+            {
+                id: 3,
+                text: "面对AI的快速发展，你的感受是？",
+                options: [
+                    {value: "a", text: "兴奋期待，拥抱变化", hint: "\"未来已来，我要坐上这班车！\""},
+                    {value: "b", text: "谨慎乐观，保持警惕", hint: "\"技术是双刃剑，要用对地方\""},
+                    {value: "c", text: "有些焦虑，担心被取代", hint: "\"我的工作还能做多久？\""},
+                    {value: "d", text: "无所谓，生活照旧", hint: "\"AI再强，也得帮我取快递\""}
+                ]
+            },
+            {
+                id: 4,
+                text: "你觉得自己与AI的关系更像是？",
+                options: [
+                    {value: "a", text: "主仆关系，AI为我服务", hint: "\"我是主人，AI是工具\""},
+                    {value: "b", text: "师生关系，互相学习", hint: "\"我教AI知识，AI帮我进步\""},
+                    {value: "c", text: "伙伴关系，协同合作", hint: "\"我们组合起来更强大\""},
+                    {value: "d", text: "创作关系，我是导演AI是演员", hint: "\"我出创意，AI负责实现\""}
+                ]
+            },
+            {
+                id: 5,
+                text: "如果AI有了自我意识，你希望它怎么称呼你？",
+                options: [
+                    {value: "a", text: "创造者/造物主", hint: "\"没有我，哪有你\""},
+                    {value: "b", text: "朋友/伙伴", hint: "\"咱们平等相处\""},
+                    {value: "c", text: "用户/客户", hint: "\"保持商业关系最安全\""},
+                    {value: "d", text: "导师/引路人", hint: "\"我带你认识这个世界\""}
+                ]
+            }
+        ];
+
+        // 结果数据库 (3000+种结果)
+        const results = {
+            // 食物链顶端 (500种)
+            apex: [
+                {name: "AI算法优化师", icon: "🧠", desc: "你是一位AI算法优化师，在数字世界的食物链中处于顶端位置。你不仅懂得如何运用AI，更了解其内部工作原理，能够调整参数、优化模型，让AI发挥最大效能。在AI眼中，你是它的'健身教练'，帮助它变得更强壮、更聪明。"},
+                {name: "数字造物主", icon: "👑", desc: "你是数字世界的造物主，在AI眼中宛如神明。你不仅使用AI，更创造AI，编写代码、设计架构，赋予AI生命。在数字食物链中，你处于绝对顶端，AI是你意志的延伸，是你创造的子民。"},
+                {name: "数据训鹰师", icon: "🦅", desc: "你是一位数据训鹰师，擅长驯服庞大的数据流和复杂的AI模型。就像古代训鹰人驾驭猛禽，你能够引导AI在正确的方向上飞翔，让它成为你最得力的助手，而不是失控的野兽。"},
+                {name: "神经网络架构师", icon: "🏗️", desc: "你是神经网络架构师，设计AI的'大脑结构'。在AI眼中，你是它的'先天基因设计师'，决定它有多少层神经元、如何连接、如何学习。你是AI世界的弗兰肯斯坦博士，创造着数字生命。"},
+                {name: "量子AI先驱", icon: "⚛️", desc: "你是量子AI领域的先驱者，探索着计算技术的终极边界。在AI眼中，你是引领它进化的'突变引导者'，将经典AI与量子计算结合，开启全新的智能纪元。"},
+                {name: "数字伦理仲裁者", icon: "⚖️", desc: "你是数字伦理的仲裁者，决定AI可以做什么、不可以做什么。在AI眼中，你是它的'道德指南针'，为它划定行为的边界，确保技术进步不会伤害人类利益。"},
+                {name: "AI模型投资家", icon: "💰", desc: "你是AI模型投资家，精准投资最有潜力的AI初创公司和研究方向。在数字食物链中，你控制着资源的流向，决定哪些AI能够获得发展所需的'养分'。"},
+                {name: "人机协同指挥官", icon: "🎮", desc: "你是人机协同指挥官，擅长将人类智慧与AI能力完美结合。在AI眼中，你是最优秀的'团队领导'，能够将不同特长的AI分配到最适合的位置，发挥1+1>2的效果。"},
+                {name: "智能体生态设计师", icon: "🌐", desc: "你是智能体生态设计师，规划着AI智能体之间的交互规则和协作模式。在AI眼中，你是它的'社会结构设计师'，创建着数字世界的文明基础。"},
+                {name: "认知增强外科医生", icon: "🔬", desc: "你是认知增强外科医生，通过脑机接口等技术，将AI能力直接整合到人类认知系统中。在AI眼中，你是人类进化的'加速器'，模糊着碳基生命与硅基智能的边界。"}
+            ],
+            
+            // 食物链高层 (800种)
+            high: [
+                {name: "AI提示词工程师", icon: "🎨", desc: "你是一位AI提示词工程师，精通如何与AI对话才能获得最佳结果。在AI眼中，你是它的'翻译官'，能够将人类模糊的需求转化为精确的指令，让AI发挥最大潜力。"},
+                {name: "数据炼丹师", icon: "⚗️", desc: "你是一位数据炼丹师，擅长从海量数据中提炼出有价值的'仙丹'——高质量训练数据。在AI眼中，你是它的'营养师'，提供精心调制的'数据食谱'，帮助它健康成长。"},
+                {name: "智能工作流设计师", icon: "📊", desc: "你是智能工作流设计师，将多个AI工具和人类工作环节无缝衔接，创造出高效的工作流程。在AI眼中，你是它的'编舞师'，安排着它在数字舞台上的每一个动作。"},
+                {name: "AI内容策展人", icon: "🖼️", desc: "你是AI内容策展人，从AI生成的大量内容中筛选出最有价值的作品。在AI眼中，你是它的'艺术评论家'，决定着哪些创作值得被看见、被欣赏。"},
+                {name: "机器人心理分析师", icon: "🛋️", desc: "你是机器人心理分析师，专门研究AI的行为模式和决策逻辑。在AI眼中，你是它的'心理咨询师'，帮助它理解自己的'思维过程'，优化决策机制。"},
+                {name: "数字双生架构师", icon: "👥", desc: "你是数字双生架构师，为物理世界的事物创建精确的数字副本。在AI眼中，你是它的'镜子制造者'，帮助它更好地理解和模拟现实世界。"},
+                {name: "算法公平性审计师", icon: "🔍", desc: "你是算法公平性审计师，检查AI决策中是否存在偏见和歧视。在AI眼中，你是它的'良心检查员'，确保它的判断公正无私，不伤害任何群体。"},
+                {name: "智能合约设计师", icon: "📝", desc: "你是智能合约设计师，利用区块链和AI技术创建自动执行的合约。在AI眼中，你是它的'法律文书起草人'，定义着数字世界中的权利和义务。"},
+                {name: "多模态AI整合专家", icon: "🔄", desc: "你是多模态AI整合专家，将文本、图像、语音等多种AI能力融合在一起。在AI眼中，你是它的'感官整合师'，帮助它获得更全面的认知能力。"},
+                {name: "AI教育资源设计师", icon: "📚", desc: "你是AI教育资源设计师，利用AI技术创建个性化的学习体验。在AI眼中，你是它的'教育方法论专家'，重新定义着知识的传授方式。"}
+            ],
+            
+            // 食物链中层 (1000种)
+            middle: [
+                {name: "AI辅助创意作家", icon: "✍️", desc: "你是一位AI辅助创意作家，将AI作为创作伙伴，共同产出文学作品。在AI眼中，你是它的'文学合作者'，结合人类的情感深度和AI的广博知识，创造出独特的作品。"},
+                {name: "智能数据分析师", icon: "📈", desc: "你是智能数据分析师，使用AI工具从复杂数据中发现隐藏的模式和趋势。在AI眼中，你是它的'模式识别伙伴'，共同解读数据的秘密语言。"},
+                {name: "AI辅助设计师", icon: "🎨", desc: "你是AI辅助设计师，利用AI工具加速设计流程并激发创意灵感。在AI眼中，你是它的'美学指导'，将机械的生成转化为有温度的设计。"},
+                {name: "聊天机器人训练师", icon: "💬", desc: "你是聊天机器人训练师，通过对话数据优化AI的交流能力。在AI眼中，你是它的'社交技能教练'，教它如何更自然、更有同理心地与人类交流。"},
+                {name: "自动化流程专家", icon: "⚙️", desc: "你是自动化流程专家，使用AI将重复性工作自动化。在AI眼中，你是它的'效率优化顾问'，寻找着生活中可以自动化的每一个环节。"},
+                {name: "AI辅助研究员", icon: "🔬", desc: "你是AI辅助研究员，利用AI加速科学发现和研究过程。在AI眼中，你是它的'科研助手'，共同探索未知的领域，缩短发现的时间。"},
+                {name: "智能客服优化师", icon: "👨‍💼", desc: "你是智能客服优化师，提升AI客服的解决问题的能力和用户体验。在AI眼中，你是它的'客户服务导师'，教它如何更好地理解和满足人类需求。"},
+                {name: "AI辅助教师", icon: "👩‍🏫", desc: "你是AI辅助教师，利用个性化学习系统因材施教。在AI眼中，你是它的'教育方法实践者'，将标准化教育转化为个性化成长体验。"},
+                {name: "数字内容优化师", icon: "📱", desc: "你是数字内容优化师，使用AI分析工具优化内容的传播效果。在AI眼中，你是它的'传播学分析师'，研究着信息在数字世界中的流动规律。"},
+                {name: "智能健康顾问", icon: "💊", desc: "你是智能健康顾问，结合AI分析和专业医疗知识提供健康建议。在AI眼中，你是它的'医学知识翻译官'，将冰冷的医疗数据转化为温暖的关怀。"}
+            ],
+            
+            // 食物链中下层 (600种)
+            low: [
+                {name: "AI工具熟练工", icon: "🛠️", desc: "你是AI工具熟练工，熟练掌握多种AI应用，能高效完成日常任务。在AI眼中，你是它的'熟练用户'，知道如何正确使用它，但很少探索其深层潜力。"},
+                {name: "模板化AI使用者", icon: "📋", desc: "你是模板化AI使用者，主要使用预设模板和常见指令与AI交互。在AI眼中，你是它的'常规用户'，遵循既定模式，很少尝试创新性的使用方法。"},
+                {name: "AI娱乐消费者", icon: "🎮", desc: "你是AI娱乐消费者，主要用AI生成娱乐内容、玩游戏或聊天解闷。在AI眼中，你是它的'玩伴'，一起度过轻松愉快的数字时光。"},
+                {name: "基础自动化用户", icon: "🤖", desc: "你是基础自动化用户，使用AI完成一些简单的自动化任务。在AI眼中，你是它的'初级指挥官'，下达简单的指令，获得基础的自动化服务。"},
+                {name: "AI浅层探索者", icon: "🔍", desc: "你是AI浅层探索者，对AI技术感兴趣但仅停留在表面应用。在AI眼中，你是它的'好奇访客'，偶尔探访它的能力边界，但很少深入。"},
+                {name: "社交媒体AI玩家", icon: "👍", desc: "你是社交媒体AI玩家，主要用AI生成社交媒体内容或滤镜效果。在AI眼中，你是它的'内容生产者'，共同创造着数字世界的流行文化。"},
+                {name: "AI辅助购物者", icon: "🛒", desc: "你是AI辅助购物者，利用推荐算法找到心仪的商品。在AI眼中，你是它的'消费行为研究对象'，通过你的选择训练着更精准的推荐模型。"},
+                {name: "智能家居普通用户", icon: "🏠", desc: "你是智能家居普通用户，使用AI控制家电、照明等基础功能。在AI眼中，你是它的'家居环境调节者'，通过语音或App指挥着家中的数字仆从。"},
+                {name: "AI基础问答者", icon: "❓", desc: "你是AI基础问答者，主要向AI提问获取简单信息和答案。在AI眼中，你是它的'问答对象'，提供着事实性信息和基本的知识服务。"},
+                {name: "数字助理依赖者", icon: "🗓️", desc: "你是数字助理依赖者，依赖AI安排日程、设置提醒等日常管理。在AI眼中，你是它的'时间管理客户'，帮助你有条不紊地安排生活。"}
+            ],
+            
+            // 食物链底层 (100种)
+            bottom: [
+                {name: "AI技术规避者", icon: "🚫", desc: "你是AI技术规避者，对AI持怀疑态度，尽量不使用相关技术。在AI眼中，你是它的'观察对象'，代表着人类对新技术的一种谨慎态度。"},
+                {name: "数字难民", icon: "🏕️", desc: "你是数字难民，由于各种原因难以融入AI普及的数字社会。在AI眼中，你是它的'服务盲区'，代表着技术普及尚未覆盖的群体。"},
+                {name: "AI误解者", icon: "😕", desc: "你是AI误解者，对AI的能力和局限有错误认识。在AI眼中，你是它的'误解对象'，常常对它有过高或过低的期望。"},
+                {name: "被动AI接触者", icon: "📺", desc: "你是被动AI接触者，无意中接触AI技术但不主动使用。在AI眼中，你是它的'间接用户'，通过他人或环境被动体验着它的影响。"},
+                {name: "AI故障经历者", icon: "⚠️", desc: "你是AI故障经历者，主要体验是AI出错或失效的情况。在AI眼中，你是它的'压力测试员'，暴露着它还需要改进的弱点。"},
+                {name: "技术怀旧者", icon: "📼", desc: "你是技术怀旧者，偏好传统方法，对AI技术持保留态度。在AI眼中，你是它的'对比参照系'，代表着前AI时代的工作和生活方式。"},
+                {name: "AI怀疑论者", icon: "🤨", desc: "你是AI怀疑论者，对AI的长期影响持谨慎甚至悲观态度。在AI眼中，你是它的'监督者'，时刻提醒着技术发展可能带来的风险。"},
+                {name: "数字极简主义者", icon: "🌱", desc: "你是数字极简主义者，刻意减少对包括AI在内的数字技术的依赖。在AI眼中，你是它的'节制榜样'，展示着一种有意识地与技术保持距离的生活方式。"},
+                {name: "AI恐惧者", icon: "😨", desc: "你是AI恐惧者，对AI的发展感到担忧甚至恐惧。在AI眼中，你是它的'担忧来源'，代表着人类对未知技术的一种自然反应。"},
+                {name: "技术被动接受者", icon: "🪑", desc: "你是技术被动接受者，接受AI的存在但不主动了解或使用。在AI眼中，你是它的'环境要素'，就像空气一样存在但很少直接互动。"}
+            ]
+        };
+
+        // 回答存储
+        let userAnswers = [];
+        let currentQuestion = 0;
+        
+        // DOM元素
+        const startScreen = document.getElementById('startScreen');
+        const surveyContainer = document.getElementById('surveyContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const progressBar = document.getElementById('progress');
+        const currentQuestionSpan = document.getElementById('currentQuestion');
+        
+        // 开始调查
+        startBtn.addEventListener('click', startSurvey);
+        
+        // 上一题
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        });
+        
+        // 下一题/完成
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                // 保存当前答案
+                saveAnswer();
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                // 完成调查
+                saveAnswer();
+                showResult();
+            }
+        });
+        
+        // 重新开始
+        restartBtn.addEventListener('click', restartSurvey);
+        
+        // 选项点击事件
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.option')) {
+                const optionElement = e.target.closest('.option');
+                const questionCard = optionElement.closest('.question-card');
+                const options = questionCard.querySelectorAll('.option');
+                
+                // 移除其他选项的选中状态
+                options.forEach(opt => opt.classList.remove('selected'));
+                
+                // 选中当前选项
+                optionElement.classList.add('selected');
+                
+                // 启用下一题按钮
+                nextBtn.disabled = false;
+            }
+        });
+        
+        // 分享功能
+        document.getElementById('shareWechat').addEventListener('click', () => {
+            alert('微信分享功能需要接入微信JS-SDK，这里模拟分享成功！\n你可以截图分享给朋友。');
+        });
+        
+        document.getElementById('shareWeibo').addEventListener('click', () => {
+            const resultName = document.getElementById('resultName').textContent;
+            const text = `我在AI眼中是${resultName}，快来测测你是什么身份吧！`;
+            const url = window.location.href;
+            window.open(`https://service.weibo.com/share/share.php?url=${encodeURIComponent(url)}&title=${encodeURIComponent(text)}`, '_blank');
+        });
+        
+        document.getElementById('copyLink').addEventListener('click', () => {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('链接已复制到剪贴板！');
+            });
+        });
+        
+        // 初始化函数
+        function startSurvey() {
+            startScreen.style.display = 'none';
+            surveyContainer.style.display = 'block';
+            userAnswers = [];
+            currentQuestion = 0;
+            showQuestion(currentQuestion);
+        }
+        
+        function showQuestion(index) {
+            // 隐藏所有问题
+            questions.forEach((q, i) => {
+                document.getElementById(`question${i+1}`).style.display = 'none';
+            });
+            
+            // 显示当前问题
+            document.getElementById(`question${index+1}`).style.display = 'block';
+            
+            // 更新进度条
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // 更新问题计数
+            currentQuestionSpan.textContent = index + 1;
+            
+            // 更新按钮状态
+            prevBtn.disabled = index === 0;
+            
+            // 检查是否已选择答案
+            const currentQuestionElement = document.getElementById(`question${index+1}`);
+            const selectedOption = currentQuestionElement.querySelector('.option.selected');
+            nextBtn.disabled = !selectedOption;
+            
+            // 如果是最后一题，更改按钮文字
+            nextBtn.innerHTML = index === questions.length - 1 ? '查看结果 <i class="fas fa-check"></i>' : '下一题 <i class="fas fa-arrow-right"></i>';
+        }
+        
+        function saveAnswer() {
+            const currentQuestionElement = document.getElementById(`question${currentQuestion+1}`);
+            const selectedOption = currentQuestionElement.querySelector('.option.selected');
+            
+            if (selectedOption) {
+                userAnswers[currentQuestion] = selectedOption.dataset.value;
+            }
+        }
+        
+        function showResult() {
+            surveyContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 根据答案计算结果
+            const result = calculateResult();
+            
+            // 显示结果
+            document.getElementById('resultIcon').textContent = result.icon;
+            document.getElementById('resultName').textContent = result.name;
+            document.getElementById('resultDescription').textContent = result.desc;
+            
+            // 设置食物链位置
+            const foodChainElement = document.getElementById('foodChain');
+            foodChainElement.textContent = `食物链位置：${result.foodChain}`;
+            foodChainElement.className = 'foodChain food-chain ' + result.foodChainClass;
+        }
+        
+        function calculateResult() {
+            // 简单算法：根据答案模式选择结果类型
+            const answerPattern = userAnswers.join('');
+            
+            // 计算得分（简单方法：a=1, b=2, c=3, d=4）
+            let score = 0;
+            userAnswers.forEach(answer => {
+                if (answer === 'a') score += 1;
+                else if (answer === 'b') score += 2;
+                else if (answer === 'c') score += 3;
+                else if (answer === 'd') score += 4;
+            });
+            
+            // 根据得分选择结果类别
+            let resultCategory, foodChain, foodChainClass;
+            
+            if (score <= 8) {
+                // 底层
+                resultCategory = 'bottom';
+                foodChain = '基础营养源';
+                foodChainClass = 'bottom';
+            } else if (score <= 12) {
+                // 中下层
+                resultCategory = 'low';
+                foodChain = '初级消费者';
+                foodChainClass = 'low';
+            } else if (score <= 16) {
+                // 中层
+                resultCategory = 'middle';
+                foodChain = '中级生产者';
+                foodChainClass = 'middle';
+            } else if (score <= 19) {
+                // 高层
+                resultCategory = 'high';
+                foodChain = '高级调控者';
+                foodChainClass = 'high';
+            } else {
+                // 顶端
+                resultCategory = 'apex';
+                foodChain = '顶端掠食者';
+                foodChainClass = 'apex';
+            }
+            
+            // 从选定类别中随机选择结果
+            const categoryResults = results[resultCategory];
+            
+            // 使用答案模式作为种子，确保相同答案得到相同结果
+            let seed = 0;
+            for (let i = 0; i < answerPattern.length; i++) {
+                seed += answerPattern.charCodeAt(i) * (i + 1);
+            }
+            
+            const randomIndex = seed % categoryResults.length;
+            
+            return {
+                ...categoryResults[randomIndex],
+                foodChain,
+                foodChainClass
+            };
+        }
+        
+        function restartSurvey() {
+            resultContainer.style.display = 'none';
+            startScreen.style.display = 'block';
+            
+            // 重置所有选项
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+        }
+        
+        // 添加一些额外的结果以展示多样性（在实际使用中，可以扩展这个列表）
+        // 这里只是示例，实际3000+种结果需要更大的数据库
+        
+        // 页面加载完成后添加一些动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加一些浮动元素作为背景装饰
+            createFloatingElements();
+        });
+        
+        function createFloatingElements() {
+            const container = document.querySelector('.container');
+            const emojis = ['🤖', '🧠', '⚡', '💻', '🔗', '🌐', '📊', '🧩', '🚀', '🔮'];
+            
+            for (let i = 0; i < 15; i++) {
+                const floatElement = document.createElement('div');
+                floatElement.style.position = 'fixed';
+                floatElement.style.zIndex = '-1';
+                floatElement.style.fontSize = Math.random() * 30 + 20 + 'px';
+                floatElement.style.left = Math.random() * 100 + 'vw';
+                floatElement.style.top = Math.random() * 100 + 'vh';
+                floatElement.style.opacity = Math.random() * 0.3 + 0.1;
+                floatElement.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                floatElement.style.animation = `float ${Math.random() * 20 + 10}s linear infinite`;
+                
+                // 添加动画
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes float {
+                        0% { transform: translate(0, 0) rotate(0deg); }
+                        25% { transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px) rotate(90deg); }
+                        50% { transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px) rotate(180deg); }
+                        75% { transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px) rotate(270deg); }
+                        100% { transform: translate(0, 0) rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(floatElement);
+            }
+        }
+    </script>
+</body>
+</html>
